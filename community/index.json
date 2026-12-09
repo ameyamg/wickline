@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-09T01:41:47Z",
+  "updated": "2026-12-09T12:50:03Z",
   "scripts": [
     {
       "id": "wickline-ema-cross-signals",
@@ -428,6 +428,24 @@
       "file": "scripts/73-rsi-with-smoothing.js",
       "size": 6029,
       "sha256": "5a85a57e0895fbc1cdfbdc82e858a7f30824ba6dceedeb790e74c1a930aabd35"
+    },
+    {
+      "id": "81-linear-regression-channel",
+      "issue": 81,
+      "name": "Linear Regression Channel",
+      "description": "An indicator that draws a least-squares line through the last N bars, with upper and lower bands at ±(deviation multiplier × the standard deviation of price around the line), and a light fill between the bands. Full disclosure, this was vibe coded with Claude.\n\n<img width=\"1470\" height=\"807\" alt=\"image\" src=\"https://github.com/user-attachments/assets/fc0f1aa3-eb41-4431-b930-ce83cd3604cc\" />",
+      "kind": "indicator",
+      "tags": [
+        "regression",
+        "channel"
+      ],
+      "author": "mcconkiee",
+      "created": "2026-12-09T12:48:28Z",
+      "updated": "2026-12-09T12:50:03Z",
+      "likes": 0,
+      "file": "scripts/81-linear-regression-channel.js",
+      "size": 1709,
+      "sha256": "8bbfb5b6ce4bd7e2cc71f650e1c7ecb1a7cb2b5cbcbde871b45e968ecf80bb94"
     }
   ]
 }
