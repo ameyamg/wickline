@@ -303,6 +303,8 @@ export default {
   'wl.list.numbered': 'Watchlist {n}',
   'wl.list.confirmDelete': 'Delete the watchlist "{name}"?',
   'wl.sort.tip': 'Sort by % change: high to low, low to high, your own order',
+  'wl.abs': 'Chg',
+  'wl.abs.tip': 'Sort by change: high to low, low to high, your own order',
   'wl.bulk.added': { one: 'Added {n} symbol.', other: 'Added {n} symbols.' },
   'wl.bulk.none': 'No symbols added.',
   'wl.bulk.skipped': { one: '{n} was already in the list.', other: '{n} were already in the list.' },

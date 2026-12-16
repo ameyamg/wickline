@@ -301,6 +301,8 @@ export default {
   'wl.list.numbered': 'Lista {n}',
   'wl.list.confirmDelete': '¿Eliminar la lista «{name}»?',
   'wl.sort.tip': 'Ordenar por var. %: de mayor a menor, de menor a mayor, tu propio orden',
+  'wl.abs': 'Var.',
+  'wl.abs.tip': 'Ordenar por variación: de mayor a menor, de menor a mayor, tu propio orden',
   'wl.bulk.added': { one: 'Se añadió {n} símbolo.', other: 'Se añadieron {n} símbolos.' },
   'wl.bulk.none': 'No se añadió ningún símbolo.',
   'wl.bulk.skipped': { one: '{n} ya estaba en la lista.', other: '{n} ya estaban en la lista.' },

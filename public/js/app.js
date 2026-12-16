@@ -23,7 +23,7 @@ import { SymbolSearch, searchAll } from './search.js';
 import { QuoteList } from './quote-list.js';
 import {
   cleanList, isSection, sectionName, symbolsOf, addSection, renameSection, removeSection, moveEntry,
-  loadWatchlists, addList, renameList, removeList, updateList, nextSort,
+  loadWatchlists, addList, renameList, removeList, updateList, clickSort,
 } from './watchlist.js';
 import { resolveSymbols, addSymbols, bulkAddNotice } from './symbol-list.js';
 import { isFormula, formulaEditText } from './formula.js';
@@ -1559,15 +1559,21 @@ $('#wl-list-del').addEventListener('click', async () => {
   showList(next.active);
 });
 
-// The % change header: high to low, low to high, then the list's own order. The view only: the saved order stays.
-let watchSort = null;
-$('#wl-sort').addEventListener('click', () => {
-  watchSort = nextSort(watchSort);
-  watchlistList.setSort(watchSort);
-  const head = $('#wl-sort');
-  if (watchSort) head.dataset.sort = watchSort; else delete head.dataset.sort;
-  head.querySelector('.wl-sort-arrow').textContent = watchSort === 'desc' ? '▼' : watchSort === 'asc' ? '▲' : '';
-});
+// The change (#91) and % change headers: high to low, low to high, then the list's own order.
+// One column is sorted at a time. The view only: the saved order stays.
+let watchSort = { by: 'pct', mode: null };
+const sortHeads = { abs: $('#wl-sort-abs'), pct: $('#wl-sort') };
+for (const [by, head] of Object.entries(sortHeads)) {
+  head.addEventListener('click', () => {
+    watchSort = clickSort(watchSort, by);
+    watchlistList.setSort(watchSort.mode, watchSort.by);
+    for (const [col, h] of Object.entries(sortHeads)) {
+      const mode = col === watchSort.by ? watchSort.mode : null;
+      if (mode) h.dataset.sort = mode; else delete h.dataset.sort;
+      h.querySelector('.wl-sort-arrow').textContent = mode === 'desc' ? '▼' : mode === 'asc' ? '▲' : '';
+    }
+  });
+}
 
 // ↑ ↓ move through the watchlist or the Markets list, whichever was clicked (or focused) last (#58).
 let keyList = null; // 'watchlist' | 'markets' | null

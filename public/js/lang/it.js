@@ -301,6 +301,8 @@ export default {
   'wl.list.numbered': 'Lista {n}',
   'wl.list.confirmDelete': 'Eliminare la watchlist «{name}»?',
   'wl.sort.tip': 'Ordina per var.%: dal più alto al più basso, dal più basso al più alto, ordine personale',
+  'wl.abs': 'Var.',
+  'wl.abs.tip': 'Ordina per variazione: dal più alto al più basso, dal più basso al più alto, ordine personale',
   'wl.bulk.added': { one: 'Aggiunto {n} simbolo.', other: 'Aggiunti {n} simboli.' },
   'wl.bulk.none': 'Nessun simbolo aggiunto.',
   'wl.bulk.skipped': { one: '{n} era già nella lista.', other: '{n} erano già nella lista.' },

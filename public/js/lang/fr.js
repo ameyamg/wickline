@@ -301,6 +301,8 @@ export default {
   'wl.list.numbered': 'Liste {n}',
   'wl.list.confirmDelete': 'Supprimer la liste « {name} » ?',
   'wl.sort.tip': 'Trier par var. % : décroissant, croissant, votre ordre',
+  'wl.abs': 'Var.',
+  'wl.abs.tip': 'Trier par variation : décroissant, croissant, votre ordre',
   'wl.bulk.added': { one: '{n} symbole ajouté.', other: '{n} symboles ajoutés.' },
   'wl.bulk.none': 'Aucun symbole ajouté.',
   'wl.bulk.skipped': { one: '{n} était déjà dans la liste.', other: '{n} étaient déjà dans la liste.' },

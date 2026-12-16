@@ -301,6 +301,8 @@ export default {
   'wl.list.numbered': '自選清單 {n}',
   'wl.list.confirmDelete': '刪除自選清單「{name}」？',
   'wl.sort.tip': '依漲跌幅排序：由高到低、由低到高、自訂順序',
+  'wl.abs': '漲跌',
+  'wl.abs.tip': '依漲跌額排序：由高到低、由低到高、自訂順序',
   'wl.bulk.added': '已新增 {n} 個商品。',
   'wl.bulk.none': '未新增任何商品。',
   'wl.bulk.skipped': '{n} 個已在清單中。',

@@ -301,6 +301,8 @@ export default {
   'wl.list.numbered': 'ウォッチリスト {n}',
   'wl.list.confirmDelete': 'ウォッチリスト「{name}」を削除しますか？',
   'wl.sort.tip': '騰落率で並べ替え：高い順、低い順、自分の並び順',
+  'wl.abs': '前日比',
+  'wl.abs.tip': '前日比で並べ替え：高い順、低い順、自分の並び順',
   'wl.bulk.added': '{n}銘柄を追加しました。',
   'wl.bulk.none': '追加された銘柄はありません。',
   'wl.bulk.skipped': '{n}銘柄はすでにリストにあります。',

@@ -301,6 +301,8 @@ export default {
   'wl.list.numbered': '自选列表 {n}',
   'wl.list.confirmDelete': '删除自选列表“{name}”？',
   'wl.sort.tip': '按涨跌幅排序：从高到低、从低到高、自定义顺序',
+  'wl.abs': '涨跌',
+  'wl.abs.tip': '按涨跌额排序：从高到低、从低到高、自定义顺序',
   'wl.bulk.added': '已添加 {n} 个代码。',
   'wl.bulk.none': '未添加任何代码。',
   'wl.bulk.skipped': '{n} 个已在列表中。',

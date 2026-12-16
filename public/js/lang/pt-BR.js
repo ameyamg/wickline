@@ -301,6 +301,8 @@ export default {
   'wl.list.numbered': 'Lista {n}',
   'wl.list.confirmDelete': 'Excluir a lista "{name}"?',
   'wl.sort.tip': 'Ordenar por var. %: maior para menor, menor para maior, sua própria ordem',
+  'wl.abs': 'Var.',
+  'wl.abs.tip': 'Ordenar por variação: maior para menor, menor para maior, sua própria ordem',
   'wl.bulk.added': { one: '{n} ativo adicionado.', other: '{n} ativos adicionados.' },
   'wl.bulk.none': 'Nenhum ativo adicionado.',
   'wl.bulk.skipped': { one: '{n} já estava na lista.', other: '{n} já estavam na lista.' },

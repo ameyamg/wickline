@@ -301,6 +301,8 @@ export default {
   'wl.list.numbered': '관심종목 {n}',
   'wl.list.confirmDelete': '관심종목 목록 "{name}"을(를) 삭제할까요?',
   'wl.sort.tip': '등락률로 정렬: 높은 순, 낮은 순, 내 순서',
+  'wl.abs': '대비',
+  'wl.abs.tip': '전일 대비로 정렬: 높은 순, 낮은 순, 내 순서',
   'wl.bulk.added': '종목 {n}개를 추가했습니다.',
   'wl.bulk.none': '추가된 종목이 없습니다.',
   'wl.bulk.skipped': '{n}개는 이미 목록에 있습니다.',

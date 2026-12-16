@@ -301,6 +301,8 @@ export default {
   'wl.list.numbered': 'Watchlist {n}',
   'wl.list.confirmDelete': 'Die Watchlist „{name}“ löschen?',
   'wl.sort.tip': 'Nach Änd.% sortieren: absteigend, aufsteigend, eigene Reihenfolge',
+  'wl.abs': 'Änd.',
+  'wl.abs.tip': 'Nach Änderung sortieren: absteigend, aufsteigend, eigene Reihenfolge',
   'wl.bulk.added': { one: '{n} Symbol hinzugefügt.', other: '{n} Symbole hinzugefügt.' },
   'wl.bulk.none': 'Keine Symbole hinzugefügt.',
   'wl.bulk.skipped': { one: '{n} war schon in der Liste.', other: '{n} waren schon in der Liste.' },
