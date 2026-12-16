@@ -106,7 +106,9 @@ export function volumeProfile(bars, from, to, options = {}) {
       bucket.vol += w; bucket[side] += w;
       continue;
     }
-    for (const bucket of buckets) {
+    const k0 = clamp(Math.floor((lo - min) / width), 0, bins - 1), k1 = clamp(Math.floor((hi - min) / width), 0, bins - 1);
+    for (let k = k0; k <= k1; k++) {
+      const bucket = buckets[k];
       const from = Math.max(lo, bucket.low), to = Math.min(hi, bucket.high);
       const overlap = to - from;
       if (overlap <= 0) continue;

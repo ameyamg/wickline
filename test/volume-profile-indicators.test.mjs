@@ -290,4 +290,13 @@ ok('draw scales targeted blocks to the timeframe (12 bars on 1H)', () => {
   assert.equal(calls.strokes.length, 3, 'three 12-hour blocks over the expanded range');
 });
 
+ok('US, EU and Asia sessions give one profile per bar on daily charts', () => {
+  const day = 86400, t0 = Date.UTC(2026, 2, 2, 5) / 1000; // Monday 2 Mar 2026, 00:00 New York
+  for (const p of ['us', 'eu', 'asia']) {
+    const keys = [0, 1, 2].map((i) => periodKey(t0 + i * day, p, undefined, day));
+    assert.ok(keys.every((k) => k !== null), p + ' keeps every daily bar');
+    assert.equal(new Set(keys).size, 3, p + ' gives each daily bar its own profile');
+  }
+});
+
 console.log(`volume-profile-indicators: ${n} checks passed`);

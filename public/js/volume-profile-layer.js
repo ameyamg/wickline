@@ -23,6 +23,7 @@ function sessionDay(utc, period, durSec = 0) {
   const offset = tzOffset(CLOCK_ZONES[period], utc) ?? CLOCK_FALLBACK[period];
   const local = utc + offset;
   const sod = ((local % DAY) + DAY) % DAY;
+  if (durSec >= DAY) return Math.floor(local / DAY); // 1D and longer bars contain the whole session
   const [open, close] = CLOCK_WINDOW[period];
   return sod < close && (sod >= open || sod + durSec > open) ? Math.floor(local / DAY) : null;
 }
@@ -179,7 +180,7 @@ export class VolumeProfileLayer {
     let prof = this._cache.get(cacheKey);
     if (!prof) {
       prof = volumeProfile(bars, i0, i1, opts);
-      if (prof) { if (this._cache.size >= 64) this._cache.clear(); this._cache.set(cacheKey, prof); }
+      if (prof) { if (this._cache.size >= 1024) this._cache.delete(this._cache.keys().next().value); this._cache.set(cacheKey, prof); } // full: drop the oldest
     }
     if (!prof || !(prof.total > 0)) return;
     if (series.priceToCoordinate(prof.poc) == null) return; // no usable scale: no rows, no ghost box
