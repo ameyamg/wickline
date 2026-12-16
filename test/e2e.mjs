@@ -656,11 +656,12 @@ app.whenReady().then(async () => {
     check('Replay asks where to start', await run(`!(${activeChart}).q('.rp-banner').hidden`));
     await run(`(${activeChart}).q('[data-rp="random"]').click()`);
     await wait(600);
-    const rp = await run(`(() => { const v = ${activeChart}; return v.replay && { n: v.bars.length, all: v.replay.all.length, status: document.querySelector('#status-text').textContent, title: document.title }; })()`);
+    const rp = await run(`(() => { const v = ${activeChart}; return v.replay && { n: v.bars.length, all: v.replay.all.length, next: v.replay.all[v.replay.idx + 1]?.time, status: document.querySelector('#status-text').textContent, title: document.title }; })()`);
     check('a replay hides the candles after its start', !!rp && rp.n < rp.all && /^Replay/.test(rp.title), JSON.stringify(rp));
     await run(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true, bubbles: true }))`);
     await wait(300);
-    check('Shift+→ shows the next candle', (await run(`(${activeChart}).bars.length`)) === rp?.n + 1);
+    // An older page can land meanwhile (it is prepended), so the check is the last candle, not the count.
+    check('Shift+→ shows the next candle', rp?.next != null && (await run(`(${activeChart}).bars.at(-1)?.time`)) === rp.next);
     await run(`document.querySelector('#tr-btn').click()`);
     await wait(400);
     const liveBefore = await run(`localStorage.getItem('wickline.paper')`);
