@@ -77,7 +77,7 @@ export function renderSettingsInputs(params = [], values = {}, { optionLabel = (
         const hint = p.optionHints && Object.hasOwn(p.optionHints, o) ? p.optionHints[o] : undefined;
         return `<button type="button" role="option" tabindex="-1" class="ss-select-option${o === v ? ' on' : ''}" data-value="${esc(o)}" aria-selected="${o === v}"><span class="ss-opt-text"><span>${esc(optionLabel(p, o))}</span>${hint ? `<small>${esc(hint)}</small>` : ''}</span><svg class="ss-check" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
       }).join('');
-      input = `<span class="ss-dropdown" data-select="${esc(p.key)}"><button type="button" class="ss-select-btn" id="${id}" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}-menu" aria-label="${esc(label)}" title="${esc(p.tooltip || label)}"${p.tooltip ? ` aria-describedby="${id}-hint"` : ''}><span class="ss-select-value">${esc(optionLabel(p, v))}</span><svg class="ss-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input type="hidden" data-param="${esc(p.key)}" value="${esc(v)}"><span class="ss-select-menu" id="${id}-menu" role="listbox" hidden>${options}</span></span>`;
+      input = `<span class="ss-dropdown" data-select="${esc(p.key)}"><button type="button" class="ss-select-btn" id="${id}" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}-menu" aria-labelledby="${id}-lbl ${id}-val" title="${esc(p.tooltip || label)}"${p.tooltip ? ` aria-describedby="${id}-hint"` : ''}><span class="ss-select-value" id="${id}-val">${esc(optionLabel(p, v))}</span><svg class="ss-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><input type="hidden" data-param="${esc(p.key)}" value="${esc(v)}"><span class="ss-select-menu" id="${id}-menu" role="listbox" hidden>${options}</span></span>`;
     } else if (p.type === 'bool') {
       input = `<input type="checkbox" ${attrs()}${v ? ' checked' : ''}>`;
     } else if (p.type === 'color') {
@@ -92,7 +92,7 @@ export function renderSettingsInputs(params = [], values = {}, { optionLabel = (
       input = `<input type="number" ${attrs()} value="${esc(v)}"${Number.isFinite(p.min) ? ` min="${p.min}"` : ''}${Number.isFinite(p.max) ? ` max="${p.max}"` : ''} step="${Number.isFinite(p.step) && p.step > 0 ? p.step : 'any'}">`;
     }
     const type = ['bool', 'color', 'time', 'textarea', 'text', 'select'].includes(p.type) ? p.type : 'number';
-    return `<label class="pop-field ss-field ss-${type}${p.hideLabel ? ' ss-unlabelled' : ''}" for="${id}"><span class="ss-label${p.hideLabel ? ' ss-sr-only' : ''}">${esc(label)}</span>${input}${p.tooltip ? `<span class="ss-sr-only" id="${id}-hint">${esc(p.tooltip)}</span>` : ''}</label>`;
+    return `<label class="pop-field ss-field ss-${type}${p.hideLabel ? ' ss-unlabelled' : ''}" for="${id}"><span class="ss-label${p.hideLabel ? ' ss-sr-only' : ''}" id="${id}-lbl">${esc(label)}</span>${input}${p.tooltip ? `<span class="ss-sr-only" id="${id}-hint">${esc(p.tooltip)}</span>` : ''}</label>`;
   };
   const renderSections = (secs) => secs.map((section) => {
     const rows = section.rows.map((row) => `<div class="ss-row${row.inline ? ' ss-inline' : ''}">${row.params.map(field).join('')}</div>`).join('');
@@ -173,7 +173,10 @@ function openSelect(wrap) {
   menu.style.top = '-1000px';
   const mh = menu.offsetHeight;
   menu.style.top = `${r.bottom + 6 + mh <= window.innerHeight - 8 ? r.bottom + 6 : Math.max(8, r.top - 6 - mh)}px`;
-  menu.querySelector('.ss-select-option.on')?.focus({ preventScroll: true });
+  const on = menu.querySelector('.ss-select-option.on');
+  on?.focus({ preventScroll: true });
+  // Long lists: bring the selected option into the menu's view without scrolling the page.
+  if (on && on.offsetTop + on.offsetHeight > menu.scrollTop + menu.clientHeight) menu.scrollTop = on.offsetTop - (menu.clientHeight - on.offsetHeight) / 2;
   updateMenuShadows(menu);
 }
 
@@ -261,11 +264,23 @@ export function settingsKeydown(event, panel, close) {
       closeSelects();
       return;
     }
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
       const opts = [...openWrap.querySelectorAll('.ss-select-option')];
       const i = opts.indexOf(document.activeElement);
-      const n = event.key === 'ArrowDown' ? Math.min(opts.length - 1, i + 1) : Math.max(0, i - 1);
+      const n = event.key === 'Home' ? 0 : event.key === 'End' ? opts.length - 1
+        : event.key === 'ArrowDown' ? Math.min(opts.length - 1, i + 1) : Math.max(0, i - 1);
       if (opts[n]) { event.preventDefault(); event.stopPropagation(); opts[n].focus(); }
+      return;
+    }
+  }
+  // Arrow keys on a closed dropdown button open its menu, like a native select.
+  const closedBtn = event.target?.closest?.('.ss-select-btn');
+  if (closedBtn && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+    const wrap = closedBtn.closest('.ss-dropdown');
+    if (wrap && !wrap.classList.contains('open')) {
+      event.preventDefault();
+      event.stopPropagation();
+      openSelect(wrap);
       return;
     }
   }

@@ -312,7 +312,8 @@ function initSettings() {
     if (act === 'defaults') settings.view?.resetIndicator(settings.id);
   });
   settings.el.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || e.target.closest('input, select, textarea, button')) return;
+    if (e.button !== 0 || e.target.closest('input, select, textarea, button, .ss-select-menu')) return;
+    closeSettingsSelects(); // a fixed dropdown menu would stay behind while the panel moves
     const panel = settings.el;
     settings.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: parseFloat(panel.style.left) || 0, top: parseFloat(panel.style.top) || 0 };
     settings.pos = { left: settings.drag.left, top: settings.drag.top };
@@ -2913,7 +2914,12 @@ export class ChartView {
         closeSettingsSelects();
         el.innerHTML = this.settingsBody(entry);
         el.scrollTop = scrollTop;
-        if (settings.anchor) positionSettingsPanel(el, settings.anchor, { width: window.innerWidth, height: window.innerHeight });
+        if (settings.pos) { // a dragged panel stays where the user put it, clamped to the window
+          const x = Math.max(8, Math.min(settings.pos.left, window.innerWidth - el.offsetWidth - 12));
+          const y = Math.max(8, Math.min(settings.pos.top, window.innerHeight - el.offsetHeight - 12));
+          el.style.left = `${x}px`;
+          el.style.top = `${y}px`;
+        } else if (settings.anchor) positionSettingsPanel(el, settings.anchor, { width: window.innerWidth, height: window.innerHeight });
         // Refocus the edited control (the swapped DOM dropped it): the dropdown button for
         // selects, else the control carrying this data-param, restoring the caret for text.
         const wrap = [...el.querySelectorAll('.ss-dropdown')].find((w) => w.dataset.select === spec.key);

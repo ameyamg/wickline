@@ -58,7 +58,7 @@ ok('hidden inline labels retain unique accessible names and tooltip descriptions
   const html = renderSettingsInputs(params);
   for (const label of ['ASIA Color', 'ASIA Start', 'ASIA End']) {
     assert.ok(html.includes(`aria-label="${label}"`));
-    assert.ok(html.includes(`class="ss-label ss-sr-only">${label}</span>`));
+    assert.ok(/class="ss-label ss-sr-only" id="study-setting-\d+-lbl">/.test(html) && html.includes(`-lbl">${label}</span>`));
   }
   assert.ok(html.includes('aria-describedby="study-setting-2-hint"'));
   assert.ok(html.includes('id="study-setting-2-hint">Independent ASIA color</span>'));
@@ -83,7 +83,7 @@ ok('built-in option translations retain the original saved option values', () =>
   // The custom dropdown carries the saved value in its hidden input and the translated label
   // on the button and on the selected option (which wears the check mark class).
   assert.ok(html.includes('<input type="hidden" data-param="source" value="close">'));
-  assert.ok(html.includes('<span class="ss-select-value">Close translated</span>'));
+  assert.ok(/<span class="ss-select-value" id="[^"]+">Close translated<\/span>/.test(html));
   assert.ok(html.includes('data-value="close" aria-selected="true"'));
   assert.ok(html.includes('>Close translated</span>'));
 });
@@ -467,6 +467,14 @@ ok('dragging the panel body moves it and a resize keeps the moved position in vi
   window.innerWidth = 320; window.innerHeight = 480;
   panel.listeners.click({ target: { closest: () => ({ dataset: { act: 'close' } }) } });
   assert.equal(settingsOpen(), false);
+});
+
+ok('a select button is named by its field label plus the chosen value', () => {
+  const html = renderSettingsInputs([{ key: 'mode', type: 'select', label: 'Mode', options: ['a', 'b'], def: 'b' }]);
+  const id = /class="ss-select-btn" id="([^"]+)"/.exec(html)[1];
+  assert.ok(html.includes(`aria-labelledby="${id}-lbl ${id}-val"`));
+  assert.ok(html.includes(`id="${id}-lbl">Mode</span>`));
+  assert.ok(html.includes(`<span class="ss-select-value" id="${id}-val">b</span>`));
 });
 
 delete globalThis.document;
