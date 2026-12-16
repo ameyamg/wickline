@@ -54,6 +54,7 @@ import { TradingPanel } from './trading.js';
 import { HeatmapPanel, groupName as sectorName } from './heatmap.js';
 import { OptionsPanel } from './options.js';
 import { $, esc, store, formatNumber, smartDecimals, fixed } from './util.js';
+import { initThemedSelects } from './themed-select.js';
 import { drawingKeyAction } from './key-actions.js';
 import { t, lang, locale, applyI18n, LANGUAGES, savedLang, setLang } from './i18n.js';
 import {
@@ -62,6 +63,8 @@ import {
 
 // index.html's text in the UI language, before any code below reads or rewrites it.
 applyI18n();
+// Every <select> opens the app's own list in place of the operating system's (js/themed-select.js).
+initThemedSelects();
 
 const POPOUT = new URLSearchParams(location.search).get('popout') === '1';
 if (POPOUT) document.body.classList.add('popout', 'wl-closed');

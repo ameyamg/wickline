@@ -948,6 +948,21 @@ body.popout .hide-popout { display: none; }
 .ss-select-menu.can-up { box-shadow: var(--shadow), inset 0 16px 14px -12px rgba(0, 0, 0, .45); }
 .ss-select-menu.can-down { box-shadow: var(--shadow), inset 0 -16px 14px -12px rgba(0, 0, 0, .45); }
 .ss-select-menu.can-up.can-down { box-shadow: var(--shadow), inset 0 16px 14px -12px rgba(0, 0, 0, .45), inset 0 -16px 14px -12px rgba(0, 0, 0, .45); }
+/* The list of every native select (js/themed-select.js): the same menu, above every overlay. The
+   highlight follows the keyboard and the mouse (.ts-active); the chosen option keeps its check mark. */
+.ts-menu { z-index: 70; max-width: min(420px, calc(100vw - 16px)); overscroll-behavior: contain; }
+.ts-menu .ss-select-option { align-items: center; white-space: nowrap; cursor: default; }
+.ts-menu .ss-opt-text span { overflow: hidden; text-overflow: ellipsis; }
+.ts-menu .ss-check { margin-top: 0; }
+.ts-menu .ss-select-option.on { background: none; }
+.ts-menu .ss-select-option:hover:not(.ts-active) { background: none; }
+.ts-menu .ss-select-option.ts-active { background: var(--panel-2); }
+.ts-menu .ss-select-option.ts-disabled { opacity: .45; }
+.ts-group { display: flex; flex-direction: column; gap: 2px; }
+.ts-group:not(:first-child) { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border); }
+.ts-group-label { padding: 4px 9px 2px; color: var(--muted); font-size: 11px; font-weight: 600; }
+select.ts-open { border-color: var(--accent); }
+.select.ts-open, .replay-bar select.ts-open { background-color: var(--panel-2); }
 .ss-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 #ind-settings.script-settings-grouped { width: min(440px, calc(100vw - 24px)); padding: 18px 18px 14px; border-radius: 14px; }
 .script-settings-grouped .pop-title { margin: 0 0 14px; font-size: 15px; font-weight: 700; }
@@ -1320,7 +1335,7 @@ body.popout .hide-popout { display: none; }
 .replay-bar > button:disabled { opacity: 0.4; cursor: default; }
 .replay-bar > button.on { color: var(--accent-text); background: var(--accent-soft); }
 .replay-bar select { height: 30px; padding: 0 6px; background: transparent; color: var(--text); border: 0; border-radius: 6px; font: inherit; font-size: 12.5px; cursor: pointer; }
-.replay-bar select:hover { background: var(--panel-2); }
+.replay-bar select:hover { background-color: var(--panel-2); }
 .replay-bar select option { background: var(--panel); }
 .rp-time { padding: 0 8px; color: var(--text-strong); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .replay-bar .rp-exit { padding: 0 10px; font-weight: 600; color: var(--accent-text); white-space: nowrap; }
@@ -1478,7 +1493,7 @@ body.popout .hide-popout { display: none; }
 
 /* Dropdowns in forms and editors: the same inset arrow as the toolbar's .select (the browser's own
    arrow sits against the right border). Last in the file so it wins over the fields' `background`. */
-select.field, .pe-field select, .pop-field select, .st-props select {
+select.field, .pe-field select, .pop-field select, .st-props select, .replay-bar select {
   appearance: none;
   padding-right: 30px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23787B86' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
