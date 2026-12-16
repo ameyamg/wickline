@@ -1486,6 +1486,7 @@ export class ChartView {
   /** Scrolls the chart to show bars a..b (e.g. one backtest trade). */
   focusBars(a, b) {
     const pad = Math.max(10, Math.round((b - a) * 0.6));
+    this.viewResetPending = null; // this view replaces the latest-bars one
     this.chart.timeScale().setVisibleLogicalRange({ from: a - pad, to: b + pad });
   }
 
@@ -1994,6 +1995,7 @@ export class ChartView {
         this.replay.idx += older.length;
       }
       this.renderAll(false); // the chart keeps its scroll position when data is prepended
+      if (from == null && this.viewResetPending) this.resetView(); // the latest bars, not yet drawn
       added = older.length;
       return added;
     } catch (e) {
@@ -2139,6 +2141,10 @@ export class ChartView {
       try { s.priceScale().applyOptions({ autoScale: true }); } catch { /* series without a scale */ }
     }
     this.chart.timeScale().setVisibleLogicalRange({ from: Math.max(-5, n - 150), to: n + (this.futureBars || 10) });
+    // The chart applies this range on its next frame, by bar number. Older bars prepended before that
+    // frame would leave the view 1,000 bars back, so loadOlderNow sets it again while this is pending.
+    const mark = this.viewResetPending = {};
+    requestAnimationFrame(() => { if (this.viewResetPending === mark) this.viewResetPending = null; });
   }
 
   /**
@@ -2468,6 +2474,7 @@ export class ChartView {
     const range = this.chart.timeScale().getVisibleLogicalRange();
     const width = range ? Math.max(30, range.to - range.from) : 150;
     this.renderAll(false, true);
+    this.viewResetPending = null; // this view replaces the latest-bars one
     this.chart.timeScale().setVisibleLogicalRange({ from: i - width * 0.8, to: i + width * 0.2 });
     this.replay.clock = this.replayClock();
     this.q('.replay-bar').hidden = false;
