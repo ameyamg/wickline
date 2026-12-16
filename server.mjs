@@ -317,7 +317,9 @@ function normalizeChart(json, tfCfg) {
   return out;
 }
 
-async function yahooChart(symbol, tf, live, prepost = false, overnight = false) {
+// trusted: the request came from Wickline's own page (trustedRequest). Only then the overnight bars,
+// which may download from Alpaca with the user's key, and meta.overnight, which says a key is set.
+async function yahooChart(symbol, tf, live, prepost = false, overnight = false, trusted = false) {
   const t = parseTf(tf);
   const cfg = t && yahooPlan(t);
   if (!cfg) throw Object.assign(new Error(`Unsupported timeframe ${tf}`), { status: 400 });
@@ -344,7 +346,7 @@ async function yahooChart(symbol, tf, live, prepost = false, overnight = false) 
   noteYahoo(symbol, cfg, prepost && !cfg.daily, out, live);
   if (fromMinutes && !out.bars.length && out.meta.type === 'OPTION') return { ...out, bars: (await minutes()).bars };
   const done = !live && !cfg.aggregate ? await freshenTail(symbol, cfg, json, out, prepost) : out;
-  return cfg.daily ? done : withOvernight(symbol, cfg, done, out.history, prepost && overnight);
+  return cfg.daily || !trusted ? done : withOvernight(symbol, cfg, done, out.history, prepost && overnight);
 }
 
 const nightTopUp = new Map(); // Alpaca symbol -> { at, from }: when its overnight bars were last brought up to date, back to where
@@ -440,7 +442,7 @@ function noteYahoo(symbol, cfg, prepost, out, live) {
     if (!byMonth.has(ym)) byMonth.set(ym, []);
     byMonth.get(ym).push({ ...b, time: utc });
   }
-  for (const [ym, bars] of byMonth) history.store.writeMonth(key, ym, bars).catch(() => {});
+  for (const [ym, bars] of byMonth) history.store.writeMonth(key, ym, bars, { touch: false }).catch(() => {});
 }
 
 /** All of Yahoo's 1-minute bars (the last 30 days, 7 days a request) into the store, every 6 hours at most. */
@@ -1390,7 +1392,7 @@ async function handleApi(url, req, res) {
     if (url.pathname === '/api/yahoo/chart') {
       const symbol = p.get('symbol');
       if (!symbol) return sendJson(res, 400, { error: 'symbol required' });
-      return sendJson(res, 200, await yahooChart(symbol, p.get('tf') || '1D', p.get('live') === '1', p.get('prepost') === '1', p.get('overnight') === '1'));
+      return sendJson(res, 200, await yahooChart(symbol, p.get('tf') || '1D', p.get('live') === '1', p.get('prepost') === '1', p.get('overnight') === '1', trustedRequest(req)));
     }
     // Vietnamese instruments and indices (lib/vci.mjs). Ticker case matters for the indices.
     if (url.pathname === '/api/vci/chart') {
@@ -1510,6 +1512,11 @@ async function routeRequest(req, res) {
   try { url = new URL(req.url, `http://${req.headers.host || 'localhost'}`); } catch { return sendJson(res, 400, { error: 'Bad request' }); }
   const historyPost = req.method === 'POST' && url.pathname.startsWith('/api/history/');
   if (req.method !== 'GET' && !historyPost) { res.writeHead(405); return res.end(); }
+  // A user script's import('/api/...') loads as a script (the worker's CSP allows this server's files).
+  // The API answers fetches only; Sec-Fetch-Dest is set by the browser and a page can't change it.
+  if (url.pathname.startsWith('/api/') && /^(script|worker|sharedworker|serviceworker)$/.test(req.headers['sec-fetch-dest'] || '')) {
+    return sendJson(res, 403, { error: 'Forbidden' });
+  }
   if (url.pathname.startsWith('/api/')) return handleApi(url, req, res);
 
   let rel;

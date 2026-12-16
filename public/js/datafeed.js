@@ -9,7 +9,7 @@
 //            the server — see cryptocap.js
 //  FORMULA   a formula of other symbols (GC=F/SI=F), computed from their feeds — see formula.js
 
-import { apiUrl, dataMode } from './env.js';
+import { apiUrl, dataMode, settings } from './env.js';
 import { historyReady, cryptoOlder, cryptoWindow, yahooOlder, prefetchHistory } from './history.js';
 import { YahooDirectStream } from './yahoo-direct.js';
 import { tdBars, tdSearch, tdQuotes } from './twelvedata.js';
@@ -65,8 +65,8 @@ function decimalsFromTick(tick) {
   return dot < 0 ? 0 : s.length - dot - 1;
 }
 
-async function getJson(url) {
-  const r = await fetch(url);
+async function getJson(url, init) {
+  const r = await fetch(url, init);
   const body = await r.json().catch(() => null);
   if (!r.ok) {
     const err = new Error(body?.error || body?.msg || body?.message || `HTTP ${r.status}`);
@@ -609,12 +609,19 @@ class YahooFeed {
     return apiUrl(`api/yahoo/chart?${p}`);
   }
 
+  // X-Wickline marks the chart request as this page's own (server.mjs trustedRequest): only then the server adds
+  // the overnight bars, which may download from Alpaca with the user's key. Not to another server (apiBase):
+  // a custom header there needs a CORS preflight, which the server refuses.
+  chartInit() {
+    return settings.apiBase.trim() ? undefined : { headers: { 'X-Wickline': '1' } };
+  }
+
   async loadInitial() {
     this.server = (await dataMode()) === 'server';
     // Twelve Data history (static site) is regular-session only, so extended-hours candles
     // wouldn't connect to it: show those trades as the price line instead.
     if (!this.server) this.ext = this.night = false;
-    const res = this.server ? await getJson(this.url(false)) : await tdBars(this.ticker, this.tf);
+    const res = this.server ? await getJson(this.url(false), this.chartInit()) : await tdBars(this.ticker, this.tf);
     this.night = this.night && res.meta?.overnight === true; // no key, not a US stock: overnight trades stay a price line
     this.lateBars = this.night; // its official overnight bars come after the live ones (chart-view applyBars)
     if (!this.server) {
@@ -707,7 +714,7 @@ class YahooFeed {
       if (this.closed) return;
       try {
         if (this.server) {
-          const res = await getJson(this.url(true));
+          const res = await getJson(this.url(true), this.chartInit());
           if (this.closed) return;
           if (!streaming) status('polling');
           bars(res.bars);

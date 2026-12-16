@@ -1659,8 +1659,8 @@ function renderAlerts(items = alerts.items) {
         ${a.message ? `<small>${esc(a.message)}</small>` : ''}<small class="${a.active ? 'up' : 'muted'}">${esc(meta)}</small></div>
       <div class="al-actions">
         <button data-al="line" data-id="${esc(a.id)}" title="${esc(t('alert.lineSettings'))}" aria-label="${esc(t('alert.lineSettings'))}">⚙</button>
-        ${a.active ? '' : `<button data-al="rearm" data-id="${a.id}" title="${esc(t('alert.restart'))}">↻</button>`}
-        <button data-al="del" data-id="${a.id}" title="${esc(t('common.delete'))}" aria-label="${esc(t('common.delete'))}">×</button>
+        ${a.active ? '' : `<button data-al="rearm" data-id="${esc(a.id)}" title="${esc(t('alert.restart'))}">↻</button>`}
+        <button data-al="del" data-id="${esc(a.id)}" title="${esc(t('common.delete'))}" aria-label="${esc(t('common.delete'))}">×</button>
       </div></div>`;
   }).join('') || `<div class="wl-empty">${esc(t('alert.empty'))}</div>`;
 }
