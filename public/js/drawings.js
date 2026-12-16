@@ -89,7 +89,7 @@ const MAGNET_PX = 14;
 /** Two-point line tools: holding Shift while placing or dragging one makes it horizontal (0°). */
 const LINE_TOOLS = new Set(['trend', 'ray', 'extended', 'arrow', 'channel']);
 
-export const DRAW_COLORS = ['#4FA3F7', '#00BCD4', '#34B886', '#FFEB3B', '#FF9800', '#EC5246', '#E040FB', '#D9D5CD'];
+export const DRAW_COLORS = ['#4FA3F7', '#00BCD4', '#34B886', '#FFEB3B', '#FF9800', '#EC5246', '#E040FB', '#D9D5CD', '#000000'];
 
 const HIT_PX = 6;
 const HANDLE_PX = 8;
