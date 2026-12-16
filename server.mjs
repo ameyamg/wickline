@@ -136,7 +136,7 @@ async function vciFetch(url, init) {
   const data = await r.json().catch(() => null);
   if (!r.ok || !data) {
     const err = new Error(`VCI HTTP ${r.status}`);
-    err.status = r.status === 404 ? 404 : 502;
+    err.status = r.status === 404 || r.status === 403 ? r.status : 502; // 403: Vietcap blocks the caller's region
     throw err;
   }
   return data;
