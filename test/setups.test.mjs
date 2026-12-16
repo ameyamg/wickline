@@ -75,6 +75,10 @@ ok('export carries the setups and nothing else; the file name has the local date
   assert.deepEqual(Object.keys(data).sort(), Object.keys(A).filter(isSetupKey).sort());
   for (const k of ['wickline.apiBase', 'wickline.tdKey', 'wickline.paper', 'wickline.paint', 'wickline.sideTab']) assert.ok(!(k in data), k);
   assert.deepEqual(data['wickline.workspace'], WS);
+  // An old or damaged value the import would refuse stays out of the file, so the file still imports.
+  const old = collectSetups(new FakeStorage({ ...A, 'wickline.theme': JSON.stringify('blue'), 'wickline.magnet': '{bad' }));
+  assert.ok(!('wickline.theme' in old) && !('wickline.magnet' in old) && 'wickline.workspace' in old);
+  assert.doesNotThrow(() => readSetupsFile(JSON.stringify(setupsFile({ data: old }))));
   const f = setupsFile({ data, appVersion: '0.1.27', now: new Date('2026-12-16T10:00:00Z') });
   assert.deepEqual(Object.keys(f), ['app', 'kind', 'version', 'exported', 'appVersion', 'data']);
   assert.equal(f.exported, '2026-12-16T10:00:00.000Z');

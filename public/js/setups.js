@@ -186,13 +186,18 @@ export function isSetupKey(key) {
 
 const cleanerOf = (key) => (Object.hasOwn(EXPORTED, key) ? EXPORTED[key] : cleanDrawings);
 
-/** The saved setups in `storage` as { key: value } (values parsed from their JSON). */
+/**
+ * The saved setups in `storage` as { key: value } (values parsed from their JSON). A value the import
+ * would refuse (an old or damaged one) is left out, so the file always imports.
+ */
 export function collectSetups(storage = globalThis.localStorage) {
   const data = {};
   const keys = [];
   for (let i = 0; i < storage.length; i++) keys.push(storage.key(i));
   for (const key of keys.filter(isSetupKey).sort()) {
-    try { data[key] = JSON.parse(storage.getItem(key)); } catch { /* not JSON: left out */ }
+    let v;
+    try { v = JSON.parse(storage.getItem(key)); } catch { continue; } // not JSON
+    if (cleanerOf(key)(v, { dropped: 0 }) !== BAD) data[key] = v;
   }
   return data;
 }

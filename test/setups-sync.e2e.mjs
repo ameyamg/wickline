@@ -268,6 +268,41 @@ if (!process.versions.electron) {
         await run(FIXTURE);
         check('the theme imports; apiBase, the key, the proxy and the unknown key do not', await saved('theme') === 'light' && await saved('apiBase') === null
           && await saved('tdKey') === null && await saved('proxy') === null && await saved('whatever') === null);
+
+        // Markup in every name a shared file can carry is shown as text, never as markup.
+        const X = '<b class="xss-probe">x</b><img class="xss-probe" src="x">';
+        const hostile = JSON.parse(readFileSync(process.env.WICKLINE_SU_FILE, 'utf8'));
+        const hd = hostile.data;
+        hd['wickline.savedLayouts'][0].name = X;
+        for (const l of hd['wickline.watchlists']) { l.name = X; l.list = [X, 'YAHOO:MSFT']; }
+        hd['wickline.workspace'].charts[1].symbol = X;
+        hd['wickline.scripts'] = [{ id: 'probe', name: X, code: '// probe' },
+          { id: 'fake', name: 'Fake official', code: '// probe', community: { id: 'x', author: X } }];
+        hd['wickline.alerts'] = [{ id: 'a1', symbol: X, condition: 'cross', price: 150, message: X, active: true, created: 1 }];
+        await openSettings();
+        await run(`window.__oldPage = true`);
+        await pick('hostile.json', JSON.stringify(hostile));
+        await until(`!!document.querySelector('.confirm-modal [data-confirm="yes"]')`);
+        await run(`setTimeout(() => document.querySelector('.confirm-modal [data-confirm="yes"]').click(), 20); true`);
+        await until(`!window.__oldPage && !!window.__wickline?.views().length && !!document.querySelector('#wl-list option')`, 15000);
+        await run(FIXTURE);
+        await wait(300);
+        const probes = () => run(`document.querySelectorAll('.xss-probe').length`);
+        let found = await probes();
+        await pointer('#layout-btn');
+        found += await probes();
+        await run(`document.querySelector('#layout-menu').hidden = true; document.querySelector('.side-tabs [data-tab="alerts"]').click()`);
+        await wait(100);
+        found += await probes();
+        await run(`document.querySelector('#ind-btn').click()`);
+        for (const cat of await run(`[...document.querySelectorAll('#ind-cats [data-cat]')].map((b) => b.dataset.cat)`)) {
+          await run(`document.querySelector('#ind-cats [data-cat="${cat}"]').click()`);
+          await wait(60);
+          found += await probes();
+        }
+        check('names from a shared file show as text, not markup', found === 0
+          && await run(`document.body.textContent.includes('<b class="xss-probe">')`), `${found} injected elements`);
+        check('a shared script can\'t pass as a library one', !(await saved('scripts')).find((s) => s.id === 'fake').community);
       }
       check('no native popups', await run(`window.__native`) === 0);
     } catch (e) {
