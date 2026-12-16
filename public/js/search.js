@@ -160,9 +160,12 @@ export class SymbolSearch {
       .then((rows) => { if (seq === this.seq) { this.crypto = rows; this.render(q); } })
       .catch(() => { if (seq === this.seq) { this.crypto = []; this.render(q); } });
     this.yahooTimer = setTimeout(() => {
-      Promise.all([searchYahoo(sq), searchVci(sq)])
-        .then(([yahoo, vci]) => { if (seq === this.seq) { this.yahoo = yahoo; this.vci = vci; this.render(q); } })
-        .catch(() => { if (seq === this.seq) { this.yahoo = []; this.vci = []; this.render(q); } });
+      searchYahoo(sq)
+        .then((rows) => { if (seq === this.seq) { this.yahoo = rows; this.render(q); } })
+        .catch(() => { if (seq === this.seq) { this.yahoo = []; this.render(q); } });
+      searchVci(sq)
+        .then((rows) => { if (seq === this.seq && rows.length) { this.vci = rows; this.render(q); } })
+        .catch(() => {});
     }, 220);
   }
 

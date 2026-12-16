@@ -20,6 +20,8 @@ const INIT_COUNT = 1500; // bars asked for at first (and per page going back)
 const LIST_TTL = 6 * 3600 * 1000; // the instrument list changes rarely
 
 let listCache = null; // { at, symbols: [{ ticker, name }] }
+let listFailedAt = 0; // last failed list download: searches skip Vietcap for LIST_RETRY_MS after it
+const LIST_RETRY_MS = 3 * 60 * 1000;
 
 async function getJson(url) {
   const r = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
@@ -36,7 +38,9 @@ async function getJson(url) {
 export async function vciSymbols() {
   if (listCache && Date.now() - listCache.at < LIST_TTL) return listCache.symbols;
   if ((await dataMode()) !== 'server') throw new Error(t('vci.needsServer'));
-  const j = await getJson(apiUrl('api/vci/list'));
+  if (Date.now() - listFailedAt < LIST_RETRY_MS) throw new Error('VCI list unavailable');
+  let j;
+  try { j = await getJson(apiUrl('api/vci/list')); } catch (e) { listFailedAt = Date.now(); throw e; }
   listCache = { at: Date.now(), symbols: Array.isArray(j.symbols) ? j.symbols : [] };
   return listCache.symbols;
 }

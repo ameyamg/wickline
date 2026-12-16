@@ -14,7 +14,7 @@ const payload = [{
 ok('the VCI chart payload maps to ascending OHLCV bars', () => {
   const bars = vciBars(payload, { daily: true });
   assert.equal(bars.length, 3);
-  assert.deepEqual(bars[0], { time: 1700000000, utcTime: 1700000000, open: 10, high: 10.5, low: 9.5, close: 10, volume: 100 });
+  assert.deepEqual(bars[0], { time: 1700006400, utcTime: 1700000000, open: 10, high: 10.5, low: 9.5, close: 10, volume: 100 });
   assert.equal(bars[2].volume, 0, 'a missing volume is 0, not NaN');
 });
 
@@ -24,7 +24,9 @@ ok('intraday bars are shifted to the exchange clock; daily bars are not', () => 
   assert.equal(intraday[0].time, 1700000000 + tz);
   assert.equal(intraday[0].utcTime, 1700000000, 'the source instant is kept');
   const daily = vciBars(payload, { daily: true, tzOffset: tz });
-  assert.equal(daily[0].time, 1700000000);
+  assert.equal(daily[0].time, 1700006400, 'daily bars sit at 00:00 of the Vietnam date (15 Nov 2023)');
+  const midnightVn = vciBars([{ ...payload[0], t: ['1699981200'] }], { daily: true, tzOffset: tz }); // 14 Nov 17:00 UTC = 15 Nov 00:00 in Vietnam
+  assert.equal(midnightVn[0].time, 1700006400, 'a bar stamped at Vietnam midnight keeps its Vietnam date');
 });
 
 ok('a VCI payload is read in ascending time order and junk rows are dropped', () => {
