@@ -39,7 +39,10 @@ import {
   loadCommunity, communityHtml, communityCount, communityEntry, installedCopy, installCommunity, fetchCommunityCode,
   setCommunityView, likeUrl, isOfficial, authorLabel,
 } from './community.js';
-import { settings, apiUrl, dataMode } from './env.js';
+import { settings, apiUrl, dataMode, appVersion } from './env.js';
+import { downloadFile } from './csv.js';
+import { collectSetups, setupsFile, setupsFileName, readSetupsFile, replaceSetups, isSetupKey, SETUPS_MAX_BYTES } from './setups.js';
+import { blockWrites, writeBlocked } from './storage-lock.js';
 import { futureBarsSetting } from './future-times.js';
 import { chosenZone, utcSuffix } from './time-display.js';
 import { tdCheckKey } from './twelvedata.js';
@@ -175,16 +178,20 @@ function loadWorkspace() {
 let saveTimer = null;
 function saveWorkspace() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    ws.charts = ws.charts.map((s, i) => views[i]?.state || s);
-    if (!POPOUT) store.set('workspace', ws);
-    const a = activeView?.state;
-    if (!a) return;
-    const hash = POPOUT
-      ? `c=${encodeURIComponent(b64encode(JSON.stringify(a)))}`
-      : new URLSearchParams({ s: a.symbol, tf: a.tf }).toString();
-    history.replaceState(null, '', `${location.pathname}${location.search}#${hash}`);
-  }, 150);
+  saveTimer = setTimeout(writeWorkspace, 150);
+}
+function writeWorkspace() {
+  // After an import (js/setups.js) the page is reloading: its old charts must not be saved over the
+  // imported ones, in storage or in the address (#s=…&tf=… would override the imported chart).
+  if (writeBlocked('wickline.workspace')) return;
+  ws.charts = ws.charts.map((s, i) => views[i]?.state || s);
+  if (!POPOUT) store.set('workspace', ws);
+  const a = activeView?.state;
+  if (!a) return;
+  const hash = POPOUT
+    ? `c=${encodeURIComponent(b64encode(JSON.stringify(a)))}`
+    : new URLSearchParams({ s: a.symbol, tf: a.tf }).toString();
+  history.replaceState(null, '', `${location.pathname}${location.search}#${hash}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -793,6 +800,78 @@ $('#settings-form').addEventListener('submit', async (e) => {
   settingsModal.hidden = true;
   location.reload(); // simplest way to reconnect every chart with the new sources
 });
+
+// ---------------------------------------------------------------------------
+// Setups file: export everything to one file, import it on another computer (js/setups.js)
+// ---------------------------------------------------------------------------
+
+const setupsChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('wickline-setups') : null;
+const IMPORTED_FLAG = 'wickline.setupsImported'; // sessionStorage: the notice after the reload
+
+/** Stops every save of a setup in this window and reloads it with the imported ones. */
+function reloadWithImportedSetups() {
+  blockWrites(isSetupKey);
+  clearTimeout(saveTimer);
+  // A pop-out keeps its own chart in the address; the main window's #s=…&tf= would override the imported chart.
+  if (!POPOUT) history.replaceState(null, '', `${location.pathname}${location.search}`);
+  location.reload();
+}
+// Another window imported setups: stop saving this window's old ones, and show the new ones.
+setupsChannel?.addEventListener('message', (e) => { if (e.data === 'imported') reloadWithImportedSetups(); });
+
+function setupsStatus(text, cls = '') {
+  const status = $('#set-status');
+  status.textContent = text;
+  status.className = `form-note set-status${cls ? ` ${cls}` : ''}`;
+}
+
+$('#set-export').addEventListener('click', () => {
+  clearTimeout(saveTimer);
+  writeWorkspace(); // the charts as they are now, not as of the last save
+  const now = new Date();
+  const name = setupsFileName(now);
+  downloadFile(name, JSON.stringify(setupsFile({ data: collectSetups(), appVersion: appVersion() || null, now })), 'application/json');
+  setupsStatus(t('app.set.setupsExported', { file: name }), 'ok');
+});
+
+const importInput = $('#set-import-file');
+$('#set-import').addEventListener('click', () => importInput.click());
+importInput.addEventListener('change', async () => {
+  const file = importInput.files?.[0];
+  importInput.value = ''; // the same file can be picked again
+  if (!file) return;
+  setupsStatus('');
+  if (file.size > SETUPS_MAX_BYTES) { setupsStatus(t('app.set.setupsBig'), 'bad'); return; }
+  let read;
+  try {
+    read = readSetupsFile(await file.text());
+  } catch (err) {
+    const key = { big: 'app.set.setupsBig', newer: 'app.set.setupsNewer', empty: 'app.set.setupsEmpty' }[err?.code] || 'app.set.setupsBad';
+    setupsStatus(t(key), 'bad');
+    return;
+  }
+  const date = new Date(read.exported).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
+  let ask = t('app.set.setupsAsk', { file: file.name.slice(0, 80), date });
+  if (read.skipped) ask += ` ${t('app.set.setupsSkipped', { count: read.skipped })}`;
+  if (!await askConfirm(ask, { ok: t('app.set.setupsReplace') })) return;
+  setupsChannel?.postMessage('imported'); // pop-outs stop saving before the new setups land, then reload
+  try {
+    replaceSetups(read.data);
+  } catch {
+    setupsStatus(t('app.set.setupsFull'), 'bad'); // the old setups were put back
+    return;
+  }
+  try { sessionStorage.setItem(IMPORTED_FLAG, '1'); } catch { /* no notice then */ }
+  settingsModal.hidden = true;
+  reloadWithImportedSetups();
+});
+
+try {
+  if (sessionStorage.getItem(IMPORTED_FLAG)) {
+    sessionStorage.removeItem(IMPORTED_FLAG);
+    setTimeout(() => toast(t('app.set.setupsImported'), 3500), 300);
+  }
+} catch { /* no sessionStorage */ }
 
 function syncStatus() {
   const s = activeView?.status || 'connecting';
