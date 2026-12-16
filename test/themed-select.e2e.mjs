@@ -534,8 +534,8 @@ if (!process.versions.electron) {
       check('every select reached passed', [...tested.values()].every(Boolean), seen.filter((d) => !tested.get(d)).join(', '));
       await run(`document.querySelector('.vp-panel') && V()[0].toggleVpPanel(V()[0].q('.draw-bar [data-db="fib"]')); true`);
 
-      // Screenshots, dark then light. A hidden window does not run the menu's fade-in on the
-      // compositor, so a capture can show the menu at its first, transparent frame: no fade here.
+      // Screenshots, dark then light. Captures from a hidden window can return an older frame,
+      // so the menu's fade-in is off here and each capture is taken twice (below).
       mkdirSync(SHOTS, { recursive: true });
       await run(`document.head.insertAdjacentHTML('beforeend', '<style>.ts-menu { animation: none !important; }</style>'); true`);
       const capture = async (name, rect) => {
