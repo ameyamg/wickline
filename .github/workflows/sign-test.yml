@@ -13,9 +13,6 @@ name: Test Windows signing
 
 on:
   workflow_dispatch:
-  # TEMPORARY: test run on this branch, removed before review.
-  push:
-    branches: [signpath-release-signing]
 
 permissions:
   actions: read
