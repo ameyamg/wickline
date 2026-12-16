@@ -1512,6 +1512,7 @@ select.field, .pe-field select, .pop-field select, .st-props select {
 .set-history[hidden] { display: none; }
 .set-sec { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--panel-2); color: var(--text-strong); font-weight: 600; font-size: 12.5px; }
 .set-alpaca-row { display: flex; align-items: center; gap: 8px; }
+.set-setups-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .set-alpaca-row .spacer { flex: 1; }
 #set-alpaca-status.ok { color: var(--up); }
 #set-alpaca-status.err { color: var(--down); }

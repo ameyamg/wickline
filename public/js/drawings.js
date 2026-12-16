@@ -11,6 +11,7 @@ import { measurementStats, measurementText } from './measurement.js';
 import { avwapOf } from './avwap-settings.js';
 import { volumeProfile, vpOf } from './volume-profile.js';
 import { futureLogical, futureTime } from './future-times.js';
+import { writeBlocked } from './storage-lock.js';
 
 export const TOOLS = {
   cursor: { label: t('draw.tool.cursor'), points: 0 },
@@ -138,6 +139,7 @@ const store = {
     try { return JSON.parse(localStorage.getItem(`wickline.drawings.${key}`)) || []; } catch { return []; }
   },
   save(key, json) {
+    if (writeBlocked(`wickline.drawings.${key}`)) return; // setups were just imported (storage-lock.js)
     try { localStorage.setItem(`wickline.drawings.${key}`, json); } catch { /* ignore */ }
     try { window.dispatchEvent(new CustomEvent(CHANGED_EVENT, { detail: { key } })); } catch { /* no window */ }
   },
@@ -154,7 +156,10 @@ const sizeStore = {
   load() {
     try { return clampSize(localStorage.getItem('wickline.symbolSize') ?? SYMBOL_SIZE.default); } catch { return SYMBOL_SIZE.default; }
   },
-  save(v) { try { localStorage.setItem('wickline.symbolSize', String(v)); } catch { /* ignore */ } },
+  save(v) {
+    if (writeBlocked('wickline.symbolSize')) return;
+    try { localStorage.setItem('wickline.symbolSize', String(v)); } catch { /* ignore */ }
+  },
 };
 
 const clone = (o) => JSON.parse(JSON.stringify(o));

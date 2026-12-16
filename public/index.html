@@ -483,6 +483,10 @@
           <p class="form-note" data-i18n-html="app.set.serverNote">Anyone can run the optional server (<code>npm start</code>) for keyless Yahoo data, screeners and live US lists.
             Leave this empty to use the server of the site you're on, if it has one.</p>
         </details>
+        <!-- Every setup in one file, to move to another computer (js/setups.js). -->
+        <div class="set-sec" data-i18n="app.set.setupsTitle">Your setups</div>
+        <p class="form-note" data-i18n="app.set.setupsNote">Layouts, watchlists, drawings, indicators, scripts and settings in one file. Import it on another computer, or keep it in a synced folder. API keys and server settings stay here.</p>
+        <p class="form-note set-setups-row"><button type="button" id="set-export" class="btn-ghost" data-i18n="app.set.setupsExport">Export setups</button><button type="button" id="set-import" class="btn-ghost" data-i18n="app.set.setupsImport">Import setups</button><input type="file" id="set-import-file" accept=".json,application/json" hidden></p>
         <p id="set-status" class="form-note set-status"></p>
         <div class="pop-actions"><button type="button" id="set-test" class="btn-ghost" data-i18n="app.set.testKey" hidden>Test key</button><button type="submit" class="btn-primary" data-i18n="common.save">Save</button></div>
       </form>
