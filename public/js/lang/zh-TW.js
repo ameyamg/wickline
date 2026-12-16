@@ -702,6 +702,7 @@ export default {
   'mk.g.allBybitf': 'Bybit 全部永續合約',
   'mk.g.allOkx': 'OKX 全部交易對',
   'mk.g.allOkxf': 'OKX 全部永續合約',
+  'mk.g.allBitstamp': 'Bitstamp 全部交易對',
   'mk.g.allVietnam': '全部越南股票',
   'mk.g.indices': '指數',
   'mk.g.vnIndices': '越南指數',

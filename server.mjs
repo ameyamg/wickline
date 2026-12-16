@@ -60,6 +60,7 @@ export const PAGE_CONNECT_SRC = [
   'https://api.exchange.coinbase.com', 'wss://ws-feed.exchange.coinbase.com',
   'https://api.bybit.com', 'https://api.bytick.com', 'wss://stream.bybit.com', 'wss://stream.bytick.com',
   'https://www.okx.com', 'https://aws.okx.com', 'wss://ws.okx.com:8443',
+  'https://www.bitstamp.net', 'wss://ws.bitstamp.net',
   'https://api.twelvedata.com', 'wss://streamer.finance.yahoo.com',
   'https://raw.githubusercontent.com', 'https://api.github.com',
 ];
@@ -176,6 +177,21 @@ async function vciBoard(symbols) {
     method: 'POST', headers: VCI_HEADERS, body: JSON.stringify({ symbols }),
   });
   return { quotes: vciQuotes(payload) };
+}
+
+// Bitstamp's ticker for every pair. Its CDN serves a cached copy without the CORS header Bitstamp's
+// other endpoints carry, so a page can't read it reliably and asks this server instead (its charts,
+// pairs and live trades stay direct, public/js/crypto-exchanges.js). Kept 10 seconds.
+async function bitstampTicker() {
+  const key = 'bitstamp:ticker';
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.t < 10000) return hit.data;
+  const r = await fetch('https://www.bitstamp.net/api/v2/ticker/', { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+  const data = await r.json().catch(() => null);
+  if (!r.ok || !Array.isArray(data)) throw Object.assign(new Error(`Bitstamp HTTP ${r.status}`), { status: 502 });
+  if (cache.size > 400) cache.clear();
+  cache.set(key, { t: Date.now(), data });
+  return data;
 }
 
 // Timeframe → Yahoo request settings: yahooPlan() in public/js/timeframes.js. Any timeframe works:
@@ -1377,7 +1393,7 @@ function sendJson(res, status, body) {
 
 async function handleApi(url, req, res) {
   const p = url.searchParams;
-  if (url.pathname === '/api/health') return sendJson(res, 200, { app: 'wickline', version: VERSION, features: ['yahoo', 'stream', 'universe', 'screener', 'stock-screener', 'news', 'calendar', 'cryptocap', 'vci', ...(history ? ['history'] : [])] });
+  if (url.pathname === '/api/health') return sendJson(res, 200, { app: 'wickline', version: VERSION, features: ['yahoo', 'stream', 'universe', 'screener', 'stock-screener', 'news', 'calendar', 'cryptocap', 'vci', 'bitstamp', ...(history ? ['history'] : [])] });
   if (url.pathname.startsWith('/api/history/')) return handleHistory(url, req, res);
   if (url.pathname === '/api/yahoo/stream') return handleStream(url, req, res);
   try {
@@ -1406,6 +1422,7 @@ async function handleApi(url, req, res) {
       });
     }
     if (url.pathname === '/api/vci/list') return sendJson(res, 200, await vciSymbols());
+    if (url.pathname === '/api/bitstamp/ticker') return sendJson(res, 200, await bitstampTicker());
     if (url.pathname === '/api/vci/quotes') {
       const symbols = (p.get('symbols') || '').split(',').map((s) => s.trim()).filter(Boolean);
       if (!symbols.length) return sendJson(res, 400, { error: 'symbols required' });

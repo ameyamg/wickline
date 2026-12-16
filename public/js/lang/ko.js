@@ -702,6 +702,7 @@ export default {
   'mk.g.allBybitf': 'Bybit 전체 무기한 선물',
   'mk.g.allOkx': 'OKX 전체 페어',
   'mk.g.allOkxf': 'OKX 전체 무기한 선물',
+  'mk.g.allBitstamp': 'Bitstamp 전체 페어',
   'mk.g.allVietnam': '베트남 주식 전체',
   'mk.g.indices': '지수',
   'mk.g.vnIndices': '베트남 지수',

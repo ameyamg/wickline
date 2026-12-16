@@ -1,5 +1,5 @@
 // Curated instrument lists for the Markets panel. Every symbol can be charted, and anything
-// else Yahoo, Binance, Coinbase, Bybit or OKX lists can be found with the symbol search.
+// else Yahoo, Binance, Coinbase, Bybit, OKX or Bitstamp lists can be found with the symbol search.
 // Group titles and filter labels are in the UI language; ids, universes and names are not.
 
 import { t } from './i18n.js';
@@ -19,6 +19,7 @@ export const MARKET_GROUPS = [
   { id: 'all:bybitf', title: t('mk.g.allBybitf'), universe: 'bybitf', filterLabel: t('mk.f.allQuoteCoins') },
   { id: 'all:okx', title: t('mk.g.allOkx'), universe: 'okx', filterLabel: t('mk.f.allQuoteCoins') },
   { id: 'all:okxf', title: t('mk.g.allOkxf'), universe: 'okxf', filterLabel: t('mk.f.allQuoteCoins') },
+  { id: 'all:bitstamp', title: t('mk.g.allBitstamp'), universe: 'bitstamp', filterLabel: t('mk.f.allQuoteCurrencies') },
   { id: 'all:vietnam', title: t('mk.g.allVietnam'), universe: 'vietnam' },
   {
     id: 'indices', title: t('mk.g.indices'),

@@ -111,6 +111,7 @@ function sourceOf(r) {
   if (src === 'COINBASE') return { key: 'coinbase', label: 'Coinbase' };
   if (src === 'BYBIT' || src === 'BYBITF') return { key: 'bybit', label: src === 'BYBIT' ? 'Bybit' : 'Bybit Futures' };
   if (src === 'OKX' || src === 'OKXF') return { key: 'okx', label: src === 'OKX' ? 'OKX' : 'OKX Futures' };
+  if (src === 'BITSTAMP') return { key: 'bitstamp', label: 'Bitstamp' };
   if (src === 'CRYPTOCAP') return { key: 'cmc', label: 'CoinMarketCap' };
   if (src === 'VCI') return { key: 'vci', label: 'Vietcap' };
   return isServerMode() ? { key: 'yahoo', label: 'Yahoo' } : { key: 'twelvedata', label: 'Twelve Data' };
@@ -327,7 +328,7 @@ export class SymbolSearch {
       if (!q && r.category === 'cryptocap' && rows[i - 1]?.category !== 'cryptocap') html += `<div class="sr-section">${t('search.cryptocap')}</div>`;
       const src = sourceOf(r);
       // Crypto rows: the exchange is the source. Others: the exchange, then where the data comes from.
-      const exch = ['binance', 'coinbase', 'bybit', 'okx', 'cmc'].includes(src.key) ? '' : shortExchange(r.exchange);
+      const exch = ['binance', 'coinbase', 'bybit', 'okx', 'bitstamp', 'cmc'].includes(src.key) ? '' : shortExchange(r.exchange);
       html += `<div class="sr-row" data-i="${i}">
           <span class="sr-ticker">${esc(r.ticker)}</span>
           <span class="sr-name">${esc(r.name)}</span>

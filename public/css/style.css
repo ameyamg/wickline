@@ -762,6 +762,7 @@ body.popout .hide-popout { display: none; }
 .sr-badge[data-src="coinbase"] { --src: #3B82F6; }
 .sr-badge[data-src="bybit"] { --src: #F7A600; }
 .sr-badge[data-src="okx"] { --src: #9CA3AF; }
+.sr-badge[data-src="bitstamp"] { --src: #22C55E; }
 .sr-badge[data-src="yahoo"] { --src: #8B5CF6; }
 .sr-badge[data-src="twelvedata"] { --src: #14B8A6; }
 .sr-badge[data-src="cmc"] { --src: #3861FB; }

@@ -3,6 +3,7 @@
 //  BINANCEF  crypto perpetuals    — Binance USDⓈ-M futures, same as above
 //  COINBASE  crypto spot (USD)    — direct from the browser; every trade over WebSocket
 //  BYBIT, BYBITF, OKX, OKXF  Bybit and OKX spot and perpetuals — see crypto-exchanges.js
+//  BITSTAMP  Bitstamp spot (BTC/USD back to 2011), see crypto-exchanges.js
 //  YAHOO     stocks, ETFs, funds, indices, forex, futures, bonds — Yahoo through the optional
 //            server, or Twelve Data (visitor's free key) + Yahoo's live stream on a static site
 //  CRYPTOCAP crypto market cap and dominance (TOTAL, BTC.D…), daily, from CoinMarketCap through
@@ -939,7 +940,7 @@ export async function searchYahoo(query) {
 
 /**
  * Every instrument of a market, with last price and change:
- *  us-stocks (all US-listed stocks), us-etfs, binance, binancef, coinbase, bybit, bybitf, okx, okxf.
+ *  us-stocks (all US-listed stocks), us-etfs, binance, binancef, coinbase, bybit, bybitf, okx, okxf, bitstamp.
  * Returns [{ full, ticker, name, price, change, rank, sector }]; rank = popularity (higher first).
  */
 export async function loadUniverse(id) {
@@ -986,7 +987,7 @@ export async function loadUniverse(id) {
         };
       });
     }
-    case 'bybit': case 'bybitf': case 'okx': case 'okxf': {
+    case 'bybit': case 'bybitf': case 'okx': case 'okxf': case 'bitstamp': {
       const src = id.toUpperCase();
       return (await exchangeMarket(src)).map((r) => ({
         full: `${src}:${r.ticker}`, ticker: r.ticker + (SOURCES[src].suffix || ''), name: pairName(src, r.base, r.quote),
