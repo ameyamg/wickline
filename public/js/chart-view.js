@@ -2857,9 +2857,10 @@ export class ChartView {
     const colorPlots = def.plots.filter((p) => p.editable !== false && !p.colorFn && !p.colorsArr);
     el.classList.toggle('script-settings-grouped', settingsLayout(def.params).grouped);
     el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-label', def.name);
+    el.setAttribute('aria-labelledby', 'study-settings-title');
     // The reusable renderer escapes script metadata and keeps the existing data-param edit path.
     el.innerHTML = `
+      <div class="pop-title" id="study-settings-title">${esc(def.name)}</div>
       ${renderSettingsInputs(def.params, inst.params, { optionLabel, normalizeColorInput })}
       ${colorPlots.map((p) => `
         <label class="pop-field"><span>${t('chart.plotColor', { title: esc(p.title) })}</span>

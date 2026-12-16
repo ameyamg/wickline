@@ -381,7 +381,8 @@ ok('real openSettings renders metadata groups, native session row and textarea w
   assert.equal(panel.hidden, false);
   assert.equal(classes.has('script-settings-grouped'), true);
   assert.equal(panel.attributes.role, 'dialog');
-  assert.equal(panel.attributes['aria-label'], 'ICT Kill Zones & Levels');
+  assert.equal(panel.attributes['aria-labelledby'], 'study-settings-title');
+  assert.ok(panel.innerHTML.includes('id="study-settings-title">ICT Kill Zones &amp; Levels</div>'));
   assert.equal(occurrences(panel.innerHTML, 'data-param='), params.length);
   assert.equal(occurrences(panel.innerHTML, 'data-color='), 0);
   assert.equal(occurrences(panel.innerHTML, '<legend>'), 3);
