@@ -704,6 +704,7 @@ export default {
   'mk.g.allBybitf': 'Tous les perpétuels Bybit',
   'mk.g.allOkx': 'Toutes les paires OKX',
   'mk.g.allOkxf': 'Tous les perpétuels OKX',
+  'mk.g.allBitstamp': 'Toutes les paires Bitstamp',
   'mk.g.allVietnam': 'Toutes les actions vietnamiennes',
   'mk.g.indices': 'Indices',
   'mk.g.vnIndices': 'Indices du Vietnam',

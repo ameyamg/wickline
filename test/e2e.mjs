@@ -24,6 +24,7 @@ const CHARTS = [
   ['YAHOO:EURUSD=X', '15m'], ['YAHOO:GC=F', '1D'], ['YAHOO:SAP.DE', '1D'],
   ['BINANCE:BTCUSDT', '1m'], ['BINANCEF:ETHUSDT', '4h'], ['COINBASE:BTC-USD', '1D'],
   ['BYBIT:BTCUSDT', '15m'], ['BYBITF:SOLUSDT', '1h'], ['OKX:ETH-USDT', '4h'], ['OKXF:BTC-USDT', '1D'],
+  ['BITSTAMP:BTCUSD', '1D'],
   ['CRYPTOCAP:BTC.D', '1D'], ['CRYPTOCAP:TOTAL3', '1W'], ['YAHOO:USDJPY=X', '1D'],
 ];
 
@@ -122,11 +123,11 @@ app.whenReady().then(async () => {
       for (const i of v.state.indicators.slice(before)) v.removeIndicator(i.id);
       return { shown, hidden, back }; })()`);
     check('one eye hides all indicators and shows them again', hideAll.shown && hideAll.hidden && hideAll.back, JSON.stringify(hideAll));
-    // Bybit and OKX: in the symbol search and as whole markets.
+    // Bybit, OKX and Bitstamp: in the symbol search and as whole markets.
     const exch = await run(`import('./js/datafeed.js').then(async (m) => ({ search: [...new Set((await m.searchCrypto('SOL')).map((r) => r.full.split(':')[0]))],
-      markets: Object.fromEntries(await Promise.all(['bybit', 'bybitf', 'okx', 'okxf'].map(async (id) => [id, (await m.loadUniverse(id)).length]))) }))`);
-    check('symbol search finds Bybit and OKX spot and perpetuals', ['BYBIT', 'BYBITF', 'OKX', 'OKXF'].every((x) => exch.search.includes(x)), exch.search.join(','));
-    check('Markets can list all of Bybit and OKX', Object.values(exch.markets).every((n) => n > 100), JSON.stringify(exch.markets));
+      markets: Object.fromEntries(await Promise.all(['bybit', 'bybitf', 'okx', 'okxf', 'bitstamp'].map(async (id) => [id, (await m.loadUniverse(id)).length]))) }))`);
+    check('symbol search finds Bybit and OKX spot and perpetuals and Bitstamp', ['BYBIT', 'BYBITF', 'OKX', 'OKXF', 'BITSTAMP'].every((x) => exch.search.includes(x)), exch.search.join(','));
+    check('Markets can list all of Bybit, OKX and Bitstamp', Object.values(exch.markets).every((n) => n > 100), JSON.stringify(exch.markets));
     // Yahoo's 1-minute forex bars are one price each: they start at the previous close, so they're candles, not dashes.
     await open('YAHOO:EURUSD=X', '1m');
     // (A minute where Yahoo repeats the previous price stays flat: nothing moved; so does one after a gap.)

@@ -704,6 +704,7 @@ export default {
   'mk.g.allBybitf': 'Bybit の全無期限先物',
   'mk.g.allOkx': 'OKX の全ペア',
   'mk.g.allOkxf': 'OKX の全無期限先物',
+  'mk.g.allBitstamp': 'Bitstamp の全ペア',
   'mk.g.allVietnam': 'ベトナム株すべて',
   'mk.g.indices': '指数',
   'mk.g.vnIndices': 'ベトナム指数',
