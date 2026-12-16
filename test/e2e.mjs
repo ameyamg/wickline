@@ -535,6 +535,28 @@ app.whenReady().then(async () => {
     await run(`(() => { const i = document.querySelector('#search-input'); i.value = ''; i.dispatchEvent(new Event('input')); })()`);
     const capSection = await run(`[...document.querySelectorAll('#search-results .sr-section')].map((x) => x.textContent)`);
     check('the empty search lists crypto market cap & dominance in a section of its own', capSection.includes('Crypto market cap & dominance'), JSON.stringify(capSection));
+    // Filter chips and the venue menu (#74): a chip with an empty search browses that class's
+    // Markets lists, filters apply to typed searches, and every opening starts on All.
+    await run(`document.querySelector('#search-chips [data-asset="indices"]').click()`);
+    await wait(300);
+    const idx = await run(`({ head: document.querySelector('#search-results .sr-section')?.textContent, t: [...document.querySelectorAll('#search-results .sr-ticker')].map((x) => x.textContent) })`);
+    check('the Indices chip lists world and Vietnam indices', idx.head === 'Indices' && idx.t.includes('^GSPC') && idx.t.includes('VNINDEX') && !idx.t.includes('AAPL'), `${idx.head}, ${idx.t.length} rows`);
+    await run(`document.querySelector('#search-chips [data-asset="crypto"]').click()`);
+    await search('BTC');
+    // Yahoo's BTC-USD is crypto too, so the chip drops the stock and fund rows, not a venue.
+    const cryptoOnly = await run(`[...document.querySelectorAll('#search-results .sr-row')].map((r) => ({ src: r.querySelector('.sr-badge')?.textContent, type: r.querySelector('.sr-type')?.textContent || '' }))`);
+    check('the Crypto chip keeps only crypto rows', cryptoOnly.some((r) => r.src === 'Binance') && !cryptoOnly.some((r) => /equity|stock|etf|fund/i.test(r.type)), [...new Set(cryptoOnly.map((r) => `${r.src} ${r.type}`))].join(', '));
+    await run(`document.querySelector('#search-chips [data-asset="all"]').click()`);
+    await run(`(() => { const s = document.querySelector('#search-venue'); s.value = 'BINANCE'; s.dispatchEvent(new Event('change')); })()`);
+    await wait(500);
+    const binOnly = await run(`[...document.querySelectorAll('#search-results .sr-badge')].map((b) => b.textContent)`);
+    check('the venue menu keeps one data source', binOnly.length > 0 && binOnly.every((s) => s === 'Binance'), [...new Set(binOnly)].join(', '));
+    check('the venue menu has no Formula entry', !(await run(`[...document.querySelectorAll('#search-venue option')].some((o) => o.value === 'FORMULA')`)));
+    await run(`document.querySelector('#search-modal .close').click()`);
+    await run(`document.querySelector('#symbol-btn').click()`);
+    await wait(300);
+    const reset = await run(`({ chip: document.querySelector('#search-chips .on')?.dataset.asset, venue: document.querySelector('#search-venue').value })`);
+    check('every search opens on All chips and All venues', reset.chip === 'all' && reset.venue === 'all', JSON.stringify(reset));
     await run(`document.querySelector('#search-modal .close').click()`);
 
     // 10b. Downloaded history: older crypto bars from Binance's archive, a replay far back from a window
